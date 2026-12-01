@@ -35,7 +35,6 @@ const effectTsgoRules = Record.map(
 const isVitest = process.env.VITEST !== undefined;
 
 export default defineConfig({
-  ...(isVitest ? {} : { ssr: { noExternal: true } }),
   resolve: {
     tsconfigPaths: true,
     ...(isVitest
