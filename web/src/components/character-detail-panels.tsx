@@ -1,5 +1,5 @@
-import * as React from "react";
-import { Crosshair, Droplet, Feather, Gauge, Sparkles, Star, type LucideIcon } from "lucide-react";
+import type * as React from "react";
+import { Crosshair, Droplet, Feather, Gauge, Star, type LucideIcon } from "lucide-react";
 
 import { AttributeIcon } from "#/components/attribute-icon.tsx";
 import { AudioList, AudioPreview } from "#/components/audio-preview.tsx";
@@ -21,7 +21,6 @@ import {
   formatJob,
   formatWeight,
   type Character,
-  type CharacterSkill,
   type ParameterChange,
 } from "#/lib/characters.ts";
 
@@ -61,46 +60,6 @@ function IconValue({ icon: Icon, children }: { icon: LucideIcon; children: React
       <Icon className="size-4 text-primary" strokeWidth={1.45} aria-hidden="true" />
       <span>{children}</span>
     </span>
-  );
-}
-
-function SkillIcon({ skill }: { skill: CharacterSkill }) {
-  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
-  const usesMissingMasterIcon = /CSK_000000\d+\.png$/i.test(skill.icon || "");
-  const hasImageError = failedSrc === skill.icon;
-
-  const handleImageRef = React.useCallback(
-    (image: HTMLImageElement | null) => {
-      if (image?.complete && image.naturalWidth === 0) {
-        setFailedSrc(skill.icon);
-      }
-    },
-    [skill.icon],
-  );
-
-  if (!skill.icon || hasImageError || usesMissingMasterIcon) {
-    return (
-      <div className="flex size-14 items-center justify-center rounded-[0.65rem] border border-border/60 bg-secondary/58 text-primary">
-        <Sparkles className="size-5" strokeWidth={1.45} aria-hidden="true" />
-      </div>
-    );
-  }
-
-  return (
-    <img
-      ref={handleImageRef}
-      className="size-14 rounded-[0.65rem] border border-border/60 bg-secondary/70 object-contain p-1"
-      src={skill.icon}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      onLoad={(event) => {
-        if (event.currentTarget.naturalWidth === 0) {
-          setFailedSrc(skill.icon);
-        }
-      }}
-      onError={() => setFailedSrc(skill.icon)}
-    />
   );
 }
 
@@ -406,41 +365,6 @@ export function CharacterStatsPanel({ character }: { character: Character }) {
   );
 }
 
-export function CharacterSkillsPanel({ character }: { character: Character }) {
-  const skills = [
-    character.skills.normal.id ? character.skills.normal : null,
-    ...character.skills.active,
-    ...character.skills.passive,
-  ].filter((skill): skill is Character["skills"]["normal"] => Boolean(skill?.id));
-
-  if (skills.length === 0) {
-    return (
-      <EmptyCard
-        title="Skills"
-        description="No detailed skill data is available for this character."
-      />
-    );
-  }
-
-  return (
-    <Card id="skills" className={`${archiveCardClass} scroll-mt-28`}>
-      <CardHeader className="px-5 pb-0 sm:px-6">
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-          <SectionTitle>Skills</SectionTitle>
-          <p className="text-sm text-muted-foreground">
-            Active and passive skills translated from master data.
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-3 px-5 sm:px-6">
-        {skills.map((skill) => (
-          <SkillCard key={`${skill.type}-${skill.id}`} skill={skill} />
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function CharacterUniqueWeaponPanel({ character }: { character: Character }) {
   const weapon = character.uniqueWeapon;
   if (!weapon.equipmentId) {
@@ -518,70 +442,6 @@ export function CharacterUniqueWeaponPanel({ character }: { character: Character
         ) : null}
       </CardContent>
     </Card>
-  );
-}
-
-function SkillCard({ skill }: { skill: CharacterSkill }) {
-  return (
-    <article className={`${archiveInsetClass} p-4`}>
-      <div className="flex gap-4">
-        <SkillIcon skill={skill} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-medium text-foreground">
-              {skill.name || skill.nameKey || `Skill ${skill.id}`}
-            </h3>
-            <Badge
-              variant={skill.type === "passive" ? "secondary" : "outline"}
-              className="archive-badge"
-            >
-              {skill.type}
-            </Badge>
-            {skill.maxCooltime ? (
-              <Badge variant="outline" className="archive-badge">
-                CD {skill.maxCooltime}
-              </Badge>
-            ) : null}
-          </div>
-          {skill.conditions && skill.conditions !== "True" ? (
-            <p className="mt-1 text-xs text-muted-foreground">Condition: {skill.conditions}</p>
-          ) : null}
-        </div>
-      </div>
-      {skill.levels.length > 0 ? (
-        <div className="mt-4 grid gap-3">
-          {skill.levels.map((level) => (
-            <section
-              key={`${skill.id}-${level.orderNumber}-${level.characterLevel}-${level.equipmentRarityFlags}`}
-              className="rounded-[0.7rem] border border-border/60 bg-card/55 p-3"
-            >
-              <div className="mb-2 flex flex-wrap gap-2">
-                {level.orderNumber ? (
-                  <Badge variant="outline" className="archive-badge">
-                    Lv {level.orderNumber}
-                  </Badge>
-                ) : null}
-                {level.characterLevel ? (
-                  <Badge variant="secondary" className="archive-badge">
-                    Character {level.characterLevel}
-                  </Badge>
-                ) : null}
-                {level.equipmentRarityFlags ? (
-                  <Badge variant="secondary" className="archive-badge">
-                    Weapon {level.equipmentRarityFlags}
-                  </Badge>
-                ) : null}
-              </div>
-              {level.description ? (
-                <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
-                  {cleanGameText(level.description)}
-                </p>
-              ) : null}
-            </section>
-          ))}
-        </div>
-      ) : null}
-    </article>
   );
 }
 

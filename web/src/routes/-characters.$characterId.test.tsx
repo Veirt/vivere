@@ -22,9 +22,23 @@ describe("CharacterDetail", () => {
     expect(within(credits).getByText("Ava Voice")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Skills" })).toBeNull();
     selectTab("Skills");
-    expect(screen.getByText("Bloom Strike")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Bloom Strike" })).toBeTruthy();
     expect(screen.getByText("A bright attack.")).toBeTruthy();
-    expect(screen.getByText("Quiet Resolve")).toBeTruthy();
+    expect(screen.getByText("Cooldown: 4 turns")).toBeTruthy();
+    expect(screen.getByText("Requires character level 11")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Quiet Resolve" })).toBeTruthy();
+    expect(screen.getByText("Passive skill")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Basic attack" })).toBeTruthy();
+    expect(screen.getByText("No description available.")).toBeTruthy();
+    expect(screen.queryByText("[ActiveSkillName101]")).toBeNull();
+
+    const upgrades = screen.getByText("Upgrades (1)").closest("details");
+    expect(upgrades?.open).toBe(false);
+    fireEvent.click(screen.getByText("Upgrades (1)"));
+    expect(upgrades?.open).toBe(true);
+    expect(screen.getByText("Skill level 2")).toBeTruthy();
+    expect(screen.getByText("A stronger attack.")).toBeTruthy();
+    expect(screen.getByText("Requires character level 61 · Weapon rarity: 128")).toBeTruthy();
 
     selectTab("Unique weapon");
     expect(screen.getByText("Iris Tome")).toBeTruthy();
@@ -138,8 +152,8 @@ function character(): Character {
       normal: {
         id: 1001,
         type: "active",
-        name: "Normal Attack",
-        nameKey: "skill.normal",
+        name: "",
+        nameKey: "[ActiveSkillName101]",
         icon: "/assets/skill-normal.png",
         conditions: "True",
         initCooltime: 0,
@@ -149,8 +163,8 @@ function character(): Character {
             orderNumber: 1,
             characterLevel: 1,
             equipmentRarityFlags: 0,
-            description: "Normal attack.",
-            descriptionKey: "skill.normal.description",
+            description: "[ActiveSkillDescription1011]",
+            descriptionKey: "[ActiveSkillDescription1011]",
             subSkillIds: [],
           },
         ],
@@ -172,6 +186,14 @@ function character(): Character {
               equipmentRarityFlags: 0,
               description: "A bright attack.",
               descriptionKey: "skill.active.description",
+              subSkillIds: [],
+            },
+            {
+              orderNumber: 2,
+              characterLevel: 61,
+              equipmentRarityFlags: 128,
+              description: "A stronger attack.",
+              descriptionKey: "skill.active.upgrade",
               subSkillIds: [],
             },
           ],

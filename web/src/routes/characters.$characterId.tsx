@@ -9,12 +9,12 @@ import {
   CharacterIdentityCard,
   CharacterLamentPanel,
   CharacterProfilePanel,
-  CharacterSkillsPanel,
   CharacterStatsPanel,
   CharacterUniqueWeaponPanel,
   CharacterStoriesPanel,
   CharacterVoicesPanel,
 } from "#/components/character-detail-panels.tsx";
+import { CharacterSkillsPanel } from "#/components/character-skills-panel.tsx";
 import { SiteHeader } from "#/components/site-header.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
@@ -168,8 +168,8 @@ export function CharacterDetail({ character }: { character: Character }) {
             <TabsContent value="overview">
               <CharacterProfilePanel character={character} />
             </TabsContent>
-            <TabsContent value="skills" className="p-3 sm:p-4">
-              <CharacterSkillsPanel character={character} />
+            <TabsContent value="skills">
+              <CharacterSkillsPanel skills={character.skills} />
             </TabsContent>
             <TabsContent value="weapon" className="p-3 sm:p-4">
               <CharacterUniqueWeaponPanel character={character} />
