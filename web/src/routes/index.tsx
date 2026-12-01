@@ -3,8 +3,7 @@ import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-route
 import type * as React from "react";
 
 import { CharacterBrowser } from "#/components/character-browser.tsx";
-import { SiteHeader } from "#/components/site-header.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import { StorybookLayout } from "#/components/site-header.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import {
   type CharacterIndexSearch,
@@ -13,9 +12,9 @@ import {
   validateCharacterIndexSearch,
 } from "#/lib/characters.ts";
 
-const PENDING_CARD_KEYS = Array.from(
-  { length: 18 },
-  (_, position) => `pending-card-${position + 1}`,
+const PENDING_PORTRAITS = Array.from(
+  { length: 12 },
+  (_, position) => "pending-portrait-" + (position + 1),
 );
 
 export const Route = createFileRoute("/")({
@@ -41,13 +40,18 @@ function RouteComponent() {
   };
 
   return (
-    <IndexScaffold language={search.lang} onLanguageChange={(lang) => updateSearch({ lang })}>
+    <IndexScaffold
+      language={search.lang}
+      query={search.q}
+      sort={search.sort}
+      onLanguageChange={(language) => updateSearch({ lang: language })}
+    >
       <CharacterBrowser
         characters={characters}
         language={search.lang}
         query={search.q}
         sort={search.sort}
-        onQueryChange={(q) => updateSearch({ q })}
+        onQueryChange={(query) => updateSearch({ q: query })}
         onSortChange={(sort) => updateSearch({ sort })}
       />
     </IndexScaffold>
@@ -61,21 +65,27 @@ function IndexPending() {
   return (
     <IndexScaffold
       language={search.lang}
-      onLanguageChange={(lang) => {
-        void navigate({ search: (previous) => ({ ...previous, lang }), replace: true });
+      query={search.q}
+      sort={search.sort}
+      onLanguageChange={(language) => {
+        void navigate({ search: (previous) => ({ ...previous, lang: language }), replace: true });
       }}
     >
-      <section className="grid gap-5" aria-label="Loading characters" role="status">
-        <Card className="archive-card gap-4 border-border/75 bg-card/82 py-5 shadow-none">
-          <CardHeader>
-            <Skeleton className="h-5 w-24" aria-hidden="true" />
+      <section className="grid gap-8" aria-label="Loading characters" role="status">
+        <div className="grid gap-5 border-b border-border pb-6 md:grid-cols-[minmax(0,1fr)_minmax(20rem,1fr)] md:items-end">
+          <div className="grid gap-3">
             <Skeleton className="h-12 w-64" aria-hidden="true" />
-            <Skeleton className="h-12 w-full max-w-xl" aria-hidden="true" />
-          </CardHeader>
-        </Card>
-        <div className="grid grid-cols-2 content-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-          {PENDING_CARD_KEYS.map((key) => (
-            <Skeleton key={key} className="aspect-[0.72] rounded-[1rem]" aria-hidden="true" />
+            <Skeleton className="h-5 w-full max-w-md" aria-hidden="true" />
+          </div>
+          <Skeleton className="h-12 w-full" aria-hidden="true" />
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {PENDING_PORTRAITS.map((key) => (
+            <div key={key} className="grid gap-3">
+              <Skeleton className="aspect-[4/5] w-full" aria-hidden="true" />
+              <Skeleton className="h-6 w-3/4" aria-hidden="true" />
+              <Skeleton className="h-4 w-1/2" aria-hidden="true" />
+            </div>
           ))}
         </div>
       </section>
@@ -91,21 +101,16 @@ function IndexError({ error }: ErrorComponentProps) {
   return (
     <IndexScaffold
       language={search.lang}
-      onLanguageChange={(lang) => {
-        void navigate({ search: (previous) => ({ ...previous, lang }), replace: true });
+      query={search.q}
+      sort={search.sort}
+      onLanguageChange={(language) => {
+        void navigate({ search: (previous) => ({ ...previous, lang: language }), replace: true });
       }}
     >
-      <Card
-        className="archive-card gap-4 border-border/75 bg-card/82 py-5 shadow-none"
-        role="alert"
-      >
-        <CardHeader>
-          <CardTitle>Could not load characters</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">{message}</p>
-        </CardContent>
-      </Card>
+      <section className="border-y border-border py-10" role="alert">
+        <h1 className="font-display text-3xl font-medium">Could not load characters</h1>
+        <p className="mt-3 max-w-prose text-sm leading-7 text-muted-foreground">{message}</p>
+      </section>
     </IndexScaffold>
   );
 }
@@ -113,16 +118,19 @@ function IndexError({ error }: ErrorComponentProps) {
 type IndexScaffoldProps = {
   children: React.ReactNode;
   language: Language;
+  query: string;
+  sort: CharacterIndexSearch["sort"];
   onLanguageChange: (language: Language) => void;
 };
 
-function IndexScaffold({ children, language, onLanguageChange }: IndexScaffoldProps) {
+function IndexScaffold({ children, language, query, sort, onLanguageChange }: IndexScaffoldProps) {
   return (
-    <main className="archive-page min-h-[100dvh] bg-background px-3 pb-6 pt-3 text-foreground sm:px-6 sm:pb-10 sm:pt-5">
-      <div className="archive-folio-shell mx-auto w-full max-w-[2440px] overflow-hidden rounded-[1.35rem] border border-border/75 shadow-[0_22px_72px_rgba(90,61,31,0.09)]">
-        <SiteHeader language={language} onLanguageChange={onLanguageChange} />
-        <div className="px-4 py-5 sm:px-7 sm:py-7">{children}</div>
-      </div>
-    </main>
+    <StorybookLayout
+      language={language}
+      homeSearch={{ lang: language, q: query, sort }}
+      onLanguageChange={onLanguageChange}
+    >
+      {children}
+    </StorybookLayout>
   );
 }

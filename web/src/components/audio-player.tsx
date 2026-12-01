@@ -1,307 +1,102 @@
-import * as React from "react";
-import { createStore } from "@tanstack/store";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import "media-chrome/media-controller";
+import "media-chrome/media-play-button";
+import "media-chrome/media-time-display";
+import "media-chrome/media-time-range";
+import { useCallback, useRef, useState } from "react";
 
-import { Button } from "#/components/ui/button.tsx";
-import { Slider } from "#/components/ui/slider.tsx";
-import { Tooltip, TooltipContent, TooltipTrigger } from "#/components/ui/tooltip.tsx";
-import { cn } from "#/lib/utils.ts";
+let activeAudio: HTMLAudioElement | null = null;
 
-const activeAudioPlayerStore = createStore<string | null>(null);
-
-type AudioPlayerSize = "default" | "compact";
-
-type AudioPlayerProps = {
-  label: string;
-  src: string;
-  autoPlay?: boolean;
-  size?: AudioPlayerSize;
-  className?: string;
-};
-
-type AudioState = {
-  src: string;
-  currentTime: number;
-  duration: number;
-  isPlaying: boolean;
-  isLoading: boolean;
-  error: string | null;
-};
-
-function makeInitialAudioState(src: string): AudioState {
-  return {
-    src,
-    currentTime: 0,
-    duration: 0,
-    isPlaying: false,
-    isLoading: false,
-    error: null,
-  };
+function pausePreviousTrack(audio: HTMLAudioElement) {
+  const previous = activeAudio;
+  activeAudio = audio;
+  if (previous !== audio) previous?.pause();
 }
 
-function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds <= 0) {
-    return "0:00";
-  }
-
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60)
-    .toString()
-    .padStart(2, "0");
-  return `${minutes}:${remainingSeconds}`;
-}
-
-function useAudioController({ src, autoPlay = false }: Pick<AudioPlayerProps, "src" | "autoPlay">) {
-  const audioRef = React.useRef<HTMLAudioElement | null>(null);
-  const instanceId = React.useId();
-  const [rawState, setRawState] = React.useState<AudioState>(() => makeInitialAudioState(src));
-  const state = rawState.src === src ? rawState : makeInitialAudioState(src);
-
-  React.useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const setPartialState = (nextState: Partial<Omit<AudioState, "src">>) => {
-      setRawState((previous) => ({
-        ...(previous.src === src ? previous : makeInitialAudioState(src)),
-        ...nextState,
-      }));
-    };
-
-    const handleLoadedMetadata = () => {
-      setPartialState({ duration: audio.duration || 0, isLoading: false, error: null });
-    };
-    const handleTimeUpdate = () => {
-      setPartialState({ currentTime: audio.currentTime || 0, duration: audio.duration || 0 });
-    };
-    const handleWaiting = () => setPartialState({ isLoading: true });
-    const handleCanPlay = () =>
-      setPartialState({ isLoading: false, duration: audio.duration || 0 });
-    const handlePlay = () => setPartialState({ isPlaying: true, isLoading: false, error: null });
-    const handlePause = () => setPartialState({ isPlaying: false, isLoading: false });
-    const handleEnded = () => setPartialState({ isPlaying: false, currentTime: 0 });
-    const handleError = () =>
-      setPartialState({ isPlaying: false, isLoading: false, error: "Audio unavailable" });
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-    audio.addEventListener("timeupdate", handleTimeUpdate);
-    audio.addEventListener("waiting", handleWaiting);
-    audio.addEventListener("canplay", handleCanPlay);
-    audio.addEventListener("play", handlePlay);
-    audio.addEventListener("pause", handlePause);
-    audio.addEventListener("ended", handleEnded);
-    audio.addEventListener("error", handleError);
-    const subscription = activeAudioPlayerStore.subscribe((activeId) => {
-      if (activeId !== instanceId && !audio.paused) {
-        audio.pause();
-      }
-    });
-
-    if (autoPlay) {
-      activeAudioPlayerStore.setState(() => instanceId);
-      try {
-        const playAttempt = audio.play();
-        if (playAttempt && typeof playAttempt.catch === "function") {
-          void playAttempt.catch(() => {
-            setPartialState({ isPlaying: false, isLoading: false });
-          });
-        }
-      } catch {
-        setPartialState({ isPlaying: false, isLoading: false });
-      }
-    }
-
-    return () => {
-      audio.pause();
-      if (activeAudioPlayerStore.state === instanceId) {
-        activeAudioPlayerStore.setState(() => null);
-      }
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      audio.removeEventListener("timeupdate", handleTimeUpdate);
-      audio.removeEventListener("waiting", handleWaiting);
-      audio.removeEventListener("canplay", handleCanPlay);
-      audio.removeEventListener("play", handlePlay);
-      audio.removeEventListener("pause", handlePause);
-      audio.removeEventListener("ended", handleEnded);
-      audio.removeEventListener("error", handleError);
-      subscription.unsubscribe();
-    };
-  }, [autoPlay, instanceId, src]);
-
-  const play = React.useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    activeAudioPlayerStore.setState(() => instanceId);
-    setRawState((previous) => ({
-      ...(previous.src === src ? previous : makeInitialAudioState(src)),
-      isLoading: true,
-      error: null,
-    }));
-
-    try {
-      const playAttempt = audio.play();
-      if (playAttempt && typeof playAttempt.then === "function") {
-        void playAttempt.then(undefined, () => {
-          setRawState((previous) => ({
-            ...(previous.src === src ? previous : makeInitialAudioState(src)),
-            isLoading: false,
-            isPlaying: false,
-            error: "Playback blocked",
-          }));
-        });
-      }
-    } catch {
-      setRawState((previous) => ({
-        ...(previous.src === src ? previous : makeInitialAudioState(src)),
-        isLoading: false,
-        isPlaying: false,
-        error: "Playback blocked",
-      }));
-    }
-  }, [instanceId, src]);
-
-  const pause = React.useCallback(() => {
-    audioRef.current?.pause();
-  }, []);
-
-  const toggle = React.useCallback(() => {
-    if (state.isPlaying) {
-      pause();
-      return;
-    }
-
-    play();
-  }, [pause, play, state.isPlaying]);
-
-  const seek = React.useCallback(
-    (value: Array<number>) => {
-      const audio = audioRef.current;
-      if (!audio) return;
-
-      const nextTime = value[0] ?? 0;
-      audio.currentTime = nextTime;
-      setRawState((previous) => ({
-        ...(previous.src === src ? previous : makeInitialAudioState(src)),
-        currentTime: nextTime,
-      }));
-    },
-    [src],
-  );
-
-  const replay = React.useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    audio.currentTime = 0;
-    setRawState((previous) => ({
-      ...(previous.src === src ? previous : makeInitialAudioState(src)),
-      currentTime: 0,
-    }));
-    play();
-  }, [play, src]);
-
-  return {
-    audioRef,
-    state,
-    toggle,
-    seek,
-    replay,
-    formattedCurrentTime: formatTime(state.currentTime),
-    formattedDuration: formatTime(state.duration),
-  };
+function releaseTrack(audio: HTMLAudioElement) {
+  if (activeAudio === audio) activeAudio = null;
 }
 
 export function AudioPlayer({
   label,
   src,
   autoPlay = false,
-  size = "default",
-  className,
-}: AudioPlayerProps) {
-  const { audioRef, state, toggle, seek, replay, formattedCurrentTime, formattedDuration } =
-    useAudioController({ src, autoPlay });
-  const isCompact = size === "compact";
-  const canSeek = state.duration > 0 && !state.error;
+}: {
+  label: string;
+  src: string;
+  autoPlay?: boolean;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [failure, setFailure] = useState<{ src: string; kind: "unavailable" | "blocked" } | null>(
+    null,
+  );
+  const error = failure?.src === src ? failure.kind : null;
+  const unavailable = error === "unavailable";
+
+  const attachAudio = useCallback((audio: HTMLAudioElement | null) => {
+    audioRef.current = audio;
+    if (!audio) return;
+    return () => {
+      if (!audio.paused) audio.pause();
+      releaseTrack(audio);
+      audioRef.current = null;
+    };
+  }, []);
+
+  function restart() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    void audio.play().catch(() => setFailure({ src, kind: "blocked" }));
+  }
 
   return (
-    <figure
-      className={cn(
-        "archive-audio-player grid gap-3 rounded-[0.85rem] border border-border/70 bg-background/48 shadow-[inset_0_1px_0_rgba(255,255,255,0.58)]",
-        isCompact ? "p-3" : "p-4",
-        className,
-      )}
-    >
-      <audio ref={audioRef} src={src} preload="metadata" aria-hidden="true" />
-
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size={isCompact ? "icon-sm" : "icon"}
-              className="archive-audio-button rounded-full border-primary/20 bg-foreground text-background shadow-none hover:bg-primary hover:text-primary-foreground"
-              aria-label={label}
-              disabled={Boolean(state.error)}
-              onClick={toggle}
-            >
-              {state.isPlaying ? (
-                <Pause className="size-4" aria-hidden="true" />
-              ) : (
-                <Play className="size-4 translate-x-px" aria-hidden="true" />
-              )}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{state.isPlaying ? "Pause" : "Play"}</TooltipContent>
-        </Tooltip>
-
-        <figcaption className="min-w-0">
-          <span className="block truncate text-xs font-medium text-foreground">{label}</span>
-          {state.error ? (
-            <span className="mt-0.5 block text-[0.68rem] text-destructive">{state.error}</span>
-          ) : state.isLoading ? (
-            <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">Loading</span>
-          ) : null}
-        </figcaption>
-
-        <div
-          className="text-right text-[0.68rem] tabular-nums text-muted-foreground"
-          aria-label={`${formattedCurrentTime} of ${formattedDuration}`}
-        >
-          <span>{formattedCurrentTime}</span>
-          <span className="mx-1 text-border">/</span>
-          <span>{formattedDuration}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <Slider
-          aria-label={`Seek ${label}`}
-          value={[Math.min(state.currentTime, state.duration || 0)]}
-          min={0}
-          max={state.duration || 1}
-          step={0.1}
-          disabled={!canSeek}
-          onValueChange={seek}
-          className="archive-audio-slider"
+    <div role="group" aria-label={label} className="storybook-audio min-w-0 py-2">
+      <media-controller audio="" className="w-full">
+        <audio
+          slot="media"
+          src={src}
+          preload="metadata"
+          autoPlay={autoPlay}
+          ref={attachAudio}
+          onPlay={(event) => {
+            pausePreviousTrack(event.currentTarget);
+            setFailure(null);
+          }}
+          onPause={(event) => releaseTrack(event.currentTarget)}
+          onEnded={(event) => releaseTrack(event.currentTarget)}
+          onError={() => setFailure({ src, kind: "unavailable" })}
+          onLoadedMetadata={() => setFailure(null)}
         />
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="rounded-full text-muted-foreground hover:bg-accent/40 hover:text-primary"
-              aria-label={`Replay ${label}`}
-              disabled={Boolean(state.error)}
-              onClick={replay}
-            >
-              <RotateCcw className="size-3" aria-hidden="true" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Replay</TooltipContent>
-        </Tooltip>
-      </div>
-    </figure>
+        <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2">
+          <media-play-button
+            {...(unavailable ? { disabled: "" as const } : {})}
+            className="storybook-audio-play"
+          />
+          <p className="text-sm leading-snug font-medium break-words">{label}</p>
+          <button
+            type="button"
+            aria-label="Replay"
+            disabled={unavailable}
+            onClick={restart}
+            className="grid size-10 place-items-center rounded-full text-lg leading-none text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          >
+            <span aria-hidden="true">↶</span>
+          </button>
+          {error ? (
+            <p role="status" className="col-start-2 col-end-4 pb-2 text-sm text-destructive">
+              {unavailable
+                ? "This audio file couldn’t be loaded."
+                : "Playback couldn’t start. Try again."}
+            </p>
+          ) : null}
+          {!unavailable ? (
+            <div className="col-span-3 flex min-w-0 items-center gap-3">
+              <media-time-range className="min-w-0 flex-1" />
+              <media-time-display showduration="" className="shrink-0 tabular-nums" />
+            </div>
+          ) : null}
+        </div>
+      </media-controller>
+    </div>
   );
 }

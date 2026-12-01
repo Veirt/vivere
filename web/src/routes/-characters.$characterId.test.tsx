@@ -10,8 +10,10 @@ describe("CharacterDetail", () => {
 
     expect(screen.getByRole("heading", { name: "Iris" })).toBeTruthy();
     expect(screen.getByText("The Bloom")).toBeTruthy();
-    expect(screen.getAllByText("Crimson").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Sniper").length).toBeGreaterThan(0);
+    expect(screen.getByText("Crimson")).toBeTruthy();
+    expect(screen.getByText("Sniper")).toBeTruthy();
+    const listen = within(screen.getByRole("region", { name: "Listen" }));
+    expect(listen.getByRole("group", { name: "Lament preview (JP)" })).toBeTruthy();
     const profile = screen.getByRole("region", { name: "Profile" });
     expect(within(profile).getByText("A gentle singer.")).toBeTruthy();
     const facts = within(profile).getByRole("region", { name: "Personal details" });
@@ -51,26 +53,23 @@ describe("CharacterDetail", () => {
     expect(screen.getByText("90")).toBeTruthy();
 
     selectTab("Lament");
-    const lament = screen.getByRole("heading", { name: "Lament" }).closest('[data-slot="card"]');
-    expect(lament).not.toBeNull();
-    expect(within(lament as HTMLElement).getByText("JP: JP Lament")).toBeTruthy();
-    expect(
-      within(lament as HTMLElement)
-        .getByRole("link", { name: "YouTube US" })
-        .getAttribute("href"),
-    ).toBe("https://youtu.be/us");
-    expect(within(lament as HTMLElement).getByText("US lyrics")).toBeTruthy();
+    const lament = within(screen.getByRole("region", { name: "Lament" }));
+    expect(lament.getByText("JP: JP Lament")).toBeTruthy();
+    expect(lament.getByRole("link", { name: "YouTube US" }).getAttribute("href")).toBe(
+      "https://youtu.be/us",
+    );
+    expect(lament.getByText("US lyrics")).toBeTruthy();
 
     selectTab("Memories");
     expect(screen.getByRole("heading", { name: "Memories" })).toBeTruthy();
     expect(screen.getByText("First memory")).toBeTruthy();
     expect(screen.getByText("The story text.")).toBeTruthy();
-    expect(screen.getByLabelText("JP segment 1")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "JP segment 1" })).toBeTruthy();
     selectTab("Voicelines");
     expect(screen.getByRole("heading", { name: "Voicelines" })).toBeTruthy();
     expect(screen.getByText("Greeting")).toBeTruthy();
     expect(screen.getByText("Hello.")).toBeTruthy();
-    expect(screen.getByLabelText("JP voice")).toBeTruthy();
+    expect(screen.getByRole("group", { name: "JP voice" })).toBeTruthy();
   });
 
   it("explains a missing biography without showing empty facts or credits", () => {

@@ -1,8 +1,6 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 
-import { AttributeIcon } from "#/components/attribute-icon.tsx";
-import { Card, CardContent } from "#/components/ui/card.tsx";
 import {
   displayName,
   formatElement,
@@ -30,9 +28,12 @@ export function CharacterPortrait({ character, className = "", src }: PortraitPr
   if (!imageSrc || hasImageError) {
     return (
       <div
-        className={`${className} flex items-center justify-center bg-secondary px-3 text-center text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground`}
+        className={
+          className +
+          " flex items-center justify-center bg-secondary px-3 text-center text-sm text-muted-foreground"
+        }
         role="img"
-        aria-label={`Artwork unavailable for ${displayName(character)}`}
+        aria-label={"Artwork unavailable for " + displayName(character)}
       >
         Artwork unavailable
       </div>
@@ -43,7 +44,7 @@ export function CharacterPortrait({ character, className = "", src }: PortraitPr
     <img
       className={className}
       src={imageSrc}
-      alt={`Portrait of ${displayName(character)}`}
+      alt={"Portrait of " + displayName(character)}
       loading="lazy"
       decoding="async"
       onError={() => setFailedSrc(imageSrc)}
@@ -52,54 +53,57 @@ export function CharacterPortrait({ character, className = "", src }: PortraitPr
 }
 
 export function CharacterCard({ character, language }: CharacterCardProps) {
-  const title = character.title?.trim();
   const name = displayName(character);
+  const title = character.title.trim();
   const portrait = character.assets.iconLarge || character.assets.iconMedium || character.iconPath;
 
   return (
-    <Link
-      to="/characters/$characterId"
-      params={{ characterId: String(character.id) }}
-      search={{ lang: language }}
-      className="group block rounded-[1rem] outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    >
-      <Card className="archive-card gap-0 overflow-hidden border-border/75 bg-card/82 p-2 py-2 shadow-none transition-colors group-hover:border-primary/45 group-hover:bg-card">
-        <div className="archive-corner-frame relative overflow-hidden rounded-[0.82rem] border border-border/70 bg-secondary/50 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
-          <CharacterPortrait
-            key={portrait}
-            character={character}
-            src={portrait}
-            className="block aspect-[4/5] w-full rounded-[0.58rem] bg-secondary object-cover object-top transition-transform duration-300 group-hover:scale-[1.018]"
-          />
+    <li className="min-w-0 border-b border-border/70 pb-4">
+      <Link
+        to="/characters/$characterId"
+        params={{ characterId: String(character.id) }}
+        search={{ lang: language }}
+        className="group block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        aria-label={
+          name +
+          (title ? ", " + title : "") +
+          ", ID " +
+          character.id +
+          ", " +
+          formatElement(character.elementType) +
+          ", " +
+          formatJob(character.jobFlags)
+        }
+      >
+        <CharacterPortrait
+          key={portrait}
+          character={character}
+          src={portrait}
+          className="block aspect-[4/5] w-full bg-secondary object-cover object-top"
+        />
+        <div className="pt-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2
+              className="min-w-0 truncate font-display text-xl font-medium leading-tight text-foreground group-hover:text-primary sm:text-2xl"
+              title={name}
+            >
+              {name}
+            </h2>
+            <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+              ID {character.id}
+            </span>
+          </div>
+          {title ? (
+            <p className="mt-1 line-clamp-2 font-display text-base italic leading-6 text-muted-foreground">
+              {title}
+            </p>
+          ) : null}
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            {formatElement(character.elementType)} <span aria-hidden="true">·</span>{" "}
+            {formatJob(character.jobFlags)}
+          </p>
         </div>
-        <CardContent className="flex flex-col gap-2 px-2 pb-2 pt-3">
-          <div className="grid min-w-0 gap-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <strong
-                className="block truncate font-display text-[1.28rem] font-medium leading-tight tracking-[-0.025em] text-foreground"
-                title={name}
-              >
-                {name}
-              </strong>
-              <span className="shrink-0 text-[0.68rem] tabular-nums text-primary/70">
-                ID {character.id}
-              </span>
-            </div>
-            {title ? (
-              <span className="line-clamp-2 text-[0.72rem] leading-5 text-muted-foreground">
-                {title}
-              </span>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-1.5" aria-label="Character attributes">
-            <AttributeIcon
-              src={character.assets.elementIcon}
-              label={formatElement(character.elementType)}
-            />
-            <AttributeIcon src={character.assets.jobIcon} label={formatJob(character.jobFlags)} />
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
+      </Link>
+    </li>
   );
 }

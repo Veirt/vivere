@@ -99,285 +99,79 @@
     @apply bg-background font-sans text-foreground antialiased;
     font-variant-numeric: oldstyle-nums;
   }
-
-  body::before {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    content: "";
-    background:
-      radial-gradient(circle at 12% 10%, oklch(0.995 0.01 86 / 0.78), transparent 25rem),
-      radial-gradient(circle at 85% 6%, oklch(0.91 0.035 37 / 0.22), transparent 24rem),
-      radial-gradient(circle at 20% 94%, oklch(0.82 0.03 258 / 0.14), transparent 22rem),
-      linear-gradient(135deg, #fdfaf5, #f1e3d0);
-  }
 }
 
 @layer components {
-  .archive-page {
-    background:
-      radial-gradient(circle at 13% 12%, oklch(0.996 0.008 86 / 0.9), transparent 24rem),
-      radial-gradient(circle at 87% 18%, oklch(0.9 0.045 45 / 0.18), transparent 25rem),
-      radial-gradient(circle at 8% 90%, oklch(0.83 0.035 255 / 0.12), transparent 27rem),
-      var(--background);
-  }
-
-  .archive-page::before {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    content: "";
-    opacity: 0.09;
-    mix-blend-mode: multiply;
-    background-image:
-      linear-gradient(90deg, oklch(0.42 0.045 61 / 0.08) 1px, transparent 1px),
-      linear-gradient(0deg, oklch(0.42 0.045 61 / 0.065) 1px, transparent 1px);
-    background-size: 42px 42px;
-    mask-image: linear-gradient(to bottom, black, transparent 82%);
-  }
-
-  .archive-folio-shell {
-    background:
-      linear-gradient(180deg, rgba(255, 252, 247, 0.82), rgba(252, 246, 236, 0.74)), var(--card);
-  }
-
-  .archive-card {
+  .storybook-canvas {
     position: relative;
-    overflow: hidden;
-    border-radius: 1rem;
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.78),
-      0 14px 34px oklch(0.39 0.04 55 / 0.055);
+    isolation: isolate;
   }
 
-  .archive-card::before {
+  .storybook-canvas::before,
+  .storybook-canvas::after {
     position: absolute;
-    inset: 0;
-    z-index: 0;
+    inset-inline: 0;
+    z-index: -1;
     pointer-events: none;
     content: "";
-    border-radius: inherit;
-    background:
-      radial-gradient(circle at 0% 0%, oklch(0.998 0.011 84 / 0.9), transparent 15rem),
-      radial-gradient(circle at 100% 100%, oklch(0.79 0.045 73 / 0.08), transparent 16rem),
-      url("/archive-assets/paper-wash.png") center / cover no-repeat;
-    background-blend-mode: normal, normal, multiply;
-    opacity: 0.8;
   }
 
-  .archive-card > * {
-    position: relative;
-    z-index: 1;
+  .storybook-canvas::before {
+    top: 0;
+    height: 31rem;
+    background: url("/archive-assets/header-wash.png") 75% top / cover no-repeat;
+    opacity: 0.66;
+    mask-image: linear-gradient(black 52%, transparent);
   }
 
-  .archive-corner-frame::after {
-    position: absolute;
-    inset: 0.35rem;
-    z-index: 2;
-    pointer-events: none;
-    content: "";
-    opacity: 0.68;
-    background: url("/archive-assets/corner-flourishes.svg") center / 100% 100% no-repeat;
+  @media (min-width: 64rem) {
+    .storybook-canvas::after {
+      top: 12rem;
+      height: 30rem;
+      background:
+        url("/archive-assets/botanical-left.png") left top / clamp(6rem, 12vw, 13rem) auto no-repeat,
+        url("/archive-assets/botanical-right.png") right bottom / clamp(6rem, 12vw, 13rem) auto
+          no-repeat;
+      opacity: 0.52;
+    }
   }
 
-  .archive-script {
-    font-family: var(--font-script);
-    font-weight: 400;
+  .dark .storybook-canvas::before,
+  .dark .storybook-canvas::after {
+    opacity: 0.15;
   }
 
-  .archive-section-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.72rem;
-    font-family: var(--font-display);
-  }
-
-  .archive-section-title::after {
-    display: inline-block;
-    width: 2.8rem;
-    height: 0.8rem;
-    content: "";
+  .storybook-rule {
     background: url("/archive-assets/divider-flourish.svg") center / contain no-repeat;
   }
 
-  .archive-divider {
-    height: 1.25rem;
-    margin: 0.35rem auto -0.55rem;
-    background: url("/archive-assets/divider-flourish.svg") center / 92% 1.25rem no-repeat;
+  .storybook-audio {
+    --media-background-color: transparent;
+    --media-primary-color: var(--primary);
+    --media-text-color: var(--muted-foreground);
+    --media-secondary-color: transparent;
+    --media-control-background: transparent;
+    --media-control-hover-background: var(--secondary);
+    --media-control-padding: 0.25rem;
+    --media-font: 0.75rem/1.5 var(--font-sans);
+    --media-range-track-background: var(--border);
+    --media-range-track-height: 0.2rem;
+    --media-range-track-border-radius: 1rem;
+    --media-time-range-buffered-color: var(--muted);
+    --media-preview-background: var(--popover);
+    --media-preview-time-text-shadow: none;
   }
 
-  .archive-badge {
-    border-color: color-mix(in oklab, var(--border) 78%, white);
-    background: color-mix(in oklab, var(--card) 72%, transparent);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.68);
+  .storybook-audio media-controller {
+    overflow: visible;
   }
 
-  .archive-nav-active {
-    position: relative;
-  }
-
-  .archive-nav-active::after {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    content: "";
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  }
-
-  .archive-nav-active::before {
-    position: absolute;
-    bottom: -0.2rem;
-    left: calc(50% - 0.18rem);
-    width: 0.36rem;
-    height: 0.36rem;
-    content: "";
-    background: var(--primary);
-    transform: rotate(45deg);
-  }
-
-  .archive-browser-hero {
-    background:
-      linear-gradient(90deg, rgba(255, 252, 247, 0.9), rgba(251, 244, 232, 0.76)),
-      radial-gradient(circle at 68% 25%, oklch(0.83 0.035 244 / 0.11), transparent 18rem),
-      radial-gradient(circle at 94% 20%, oklch(0.88 0.045 38 / 0.14), transparent 18rem);
-  }
-
-  .archive-browser-hero::before {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: min(52rem, 58%);
-    pointer-events: none;
-    content: "";
-    opacity: 0.82;
-    background: url("/archive-assets/header-wash.png") right center / cover no-repeat;
-  }
-
-  .archive-browser-hero::after {
-    position: absolute;
-    top: 1rem;
-    right: 16%;
-    width: 10rem;
-    aspect-ratio: 1;
-    pointer-events: none;
-    content: "";
-    opacity: 0.24;
-    background: url("/archive-assets/crest-watermark.png") center / contain no-repeat;
-  }
-
-  .archive-identity::before {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    content: "";
-    opacity: 0.36;
-    background: url("/archive-assets/header-wash.png") right center / cover no-repeat;
-  }
-
-  .archive-quote {
-    white-space: pre-line;
-  }
-
-  .archive-panel-botanical::after,
-  .archive-panel-crest::after {
-    position: absolute;
-    z-index: 0;
-    pointer-events: none;
-    content: "";
-  }
-
-  .archive-panel-botanical::after {
-    right: -0.5rem;
-    bottom: 0.6rem;
-    width: 13rem;
-    aspect-ratio: 520 / 720;
-    opacity: 0.38;
-    background: url("/archive-assets/botanical-right.png") center / contain no-repeat;
-  }
-
-  .archive-panel-crest::after {
-    top: 0.5rem;
-    right: 2.25rem;
-    width: 10.5rem;
-    aspect-ratio: 1;
-    opacity: 0.32;
-    background: url("/archive-assets/shield-watermark.png") center / contain no-repeat;
-  }
-
-  .archive-glance-glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.05rem;
-    height: 1.05rem;
-    color: var(--primary);
-  }
-
-  .archive-tabs [data-slot="tabs-trigger"] {
-    position: relative;
-    min-height: 3.18rem;
-    border-radius: 0 !important;
-    padding-inline: 1.05rem;
-    color: var(--muted-foreground);
-    background: transparent !important;
-    box-shadow: none !important;
-    font-family: var(--font-display);
-    font-size: 0.98rem;
-    font-weight: 500;
-  }
-
-  .archive-tabs [data-slot="tabs-trigger"]:hover {
-    color: var(--foreground);
-  }
-
-  .archive-tabs [data-slot="tabs-trigger"][data-state="active"] {
-    color: var(--primary) !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .archive-tabs [data-slot="tabs-trigger"][data-state="active"]::after {
-    position: absolute;
-    right: 0.78rem;
-    bottom: 0;
-    left: 0.78rem;
-    height: 1px;
-    content: "";
-    background: var(--primary);
-  }
-
-  .archive-audio-player {
-    background:
-      linear-gradient(135deg, rgba(255, 252, 247, 0.72), rgba(246, 236, 221, 0.5)),
-      var(--background);
-  }
-
-  .archive-audio-button {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.72),
-      0 6px 16px oklch(0.41 0.045 55 / 0.08);
-  }
-
-  .archive-audio-slider [data-slot="slider-track"] {
-    height: 0.28rem;
-    border: 1px solid oklch(0.72 0.052 73 / 0.34);
-    background: oklch(0.83 0.034 77 / 0.48);
-    box-shadow: inset 0 1px 2px oklch(0.41 0.045 55 / 0.12);
-  }
-
-  .archive-audio-slider [data-slot="slider-range"] {
-    background: linear-gradient(90deg, #2f73a6, #6d8faa);
-  }
-
-  .archive-audio-slider [data-slot="slider-thumb"] {
-    width: 0.68rem;
-    height: 0.68rem;
-    border-color: #2f73a6;
-    background: var(--card);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.8),
-      0 2px 8px oklch(0.38 0.04 55 / 0.16);
+  .storybook-audio-play {
+    --media-control-background: var(--primary);
+    --media-control-hover-background: var(--foreground);
+    --media-primary-color: var(--primary-foreground);
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 100%;
   }
 }

@@ -21,14 +21,12 @@ export function AudioList({
   }
 
   return (
-    <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-label={title}>
+    <div
+      className="mt-3 grid gap-x-6 divide-y divide-border/60 @xl:grid-cols-2 @xl:divide-y-0"
+      aria-label={title}
+    >
       {sources.map((source) => (
-        <AudioPlayer
-          key={`${source.label}-${source.src}`}
-          label={source.label}
-          src={source.src}
-          size="compact"
-        />
+        <AudioPlayer key={`${source.label}-${source.src}`} label={source.label} src={source.src} />
       ))}
     </div>
   );

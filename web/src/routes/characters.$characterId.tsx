@@ -3,23 +3,22 @@ import { Link, createFileRoute, type ErrorComponentProps } from "@tanstack/react
 import type * as React from "react";
 
 import {
-  CharacterArtworkCard,
-  CharacterAtAGlanceCard,
-  CharacterAudioCard,
-  CharacterIdentityCard,
-  CharacterLamentPanel,
+  CharacterArtwork,
+  CharacterIdentity,
   CharacterProfilePanel,
+  CharacterSongPreviews,
+} from "#/components/character-profile.tsx";
+import {
+  CharacterLamentPanel,
   CharacterStatsPanel,
   CharacterUniqueWeaponPanel,
   CharacterStoriesPanel,
   CharacterVoicesPanel,
-} from "#/components/character-detail-panels.tsx";
+} from "#/components/character-reference-panels.tsx";
 import { CharacterSkillsPanel } from "#/components/character-skills-panel.tsx";
-import { SiteHeader } from "#/components/site-header.tsx";
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
+import { StorybookLayout } from "#/components/site-header.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs.tsx";
-import { TooltipProvider } from "#/components/ui/tooltip.tsx";
 import { preferredAutoplayAudio } from "#/lib/character-media.ts";
 import {
   characterQueryOptions,
@@ -63,7 +62,6 @@ function CharacterDetailRoute() {
         <CharacterDetailMessage
           title="Character not found"
           description="Try another character from the list."
-          role="alert"
         />
       ) : (
         <CharacterDetail character={character} />
@@ -100,7 +98,7 @@ function CharacterDetailError({ error }: ErrorComponentProps) {
         void navigate({ search: (previous) => ({ ...previous, lang: nextLanguage }) });
       }}
     >
-      <CharacterDetailMessage title="Could not load character" description={message} role="alert" />
+      <CharacterDetailMessage title="Could not load character" description={message} />
     </CharacterDetailScaffold>
   );
 }
@@ -117,136 +115,112 @@ function CharacterDetailScaffold({
   onLanguageChange,
 }: CharacterDetailScaffoldProps) {
   return (
-    <main className="archive-page min-h-[100dvh] bg-background px-3 pb-6 pt-3 text-foreground sm:px-6 sm:pb-10 sm:pt-5">
-      <div className="archive-folio-shell mx-auto w-full max-w-[2440px] overflow-hidden rounded-[1.35rem] border border-border/75 shadow-[0_22px_72px_rgba(90,61,31,0.09)]">
-        <SiteHeader language={language} onLanguageChange={onLanguageChange} />
-
-        <div className="px-4 py-5 sm:px-7 sm:py-7">
-          <Link
-            to="/"
-            search={{ lang: language, q: "", sort: "id" }}
-            className="inline-flex items-center gap-2 font-display text-sm text-primary underline-offset-4 transition hover:text-foreground hover:underline"
-          >
-            <span aria-hidden="true">‹</span> Back to characters
-          </Link>
-
-          {children}
-        </div>
-      </div>
-    </main>
+    <StorybookLayout language={language} onLanguageChange={onLanguageChange}>
+      <Link
+        to="/"
+        search={{ lang: language, q: "", sort: "id" }}
+        className="inline-flex min-h-9 items-center gap-2 text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <span aria-hidden="true">←</span> All characters
+      </Link>
+      {children}
+    </StorybookLayout>
   );
 }
+
+const detailTabs = [
+  ["overview", "Overview"],
+  ["skills", "Skills"],
+  ["weapon", "Unique weapon"],
+  ["lament", "Lament"],
+  ["memories", "Memories"],
+  ["voices", "Voicelines"],
+  ["stats", "Stats"],
+] as const;
 
 export function CharacterDetail({ character }: { character: Character }) {
   const name = displayName(character);
   const autoplayAudio = preferredAutoplayAudio(character);
 
   return (
-    <TooltipProvider>
-      <section className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] xl:gap-8">
-        <div className="mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1 lg:max-w-none">
-          <CharacterArtworkCard character={character} />
-        </div>
+    <article className="mt-4 grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(15rem,1fr)_minmax(0,2.8fr)] lg:grid-rows-[auto_1fr] lg:gap-y-8">
+      <div className="lg:col-start-2 lg:row-start-1 lg:self-center">
+        <CharacterIdentity character={character} />
+      </div>
+      <div className="w-full max-w-xs lg:col-start-1 lg:row-start-1 lg:max-w-none">
+        <CharacterArtwork character={character} />
+      </div>
 
-        <div className="@container min-w-0 overflow-hidden rounded-xl border border-border/75 bg-card lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <CharacterIdentityCard character={character} />
-
-          <Tabs defaultValue="overview" className="min-w-0 gap-0">
-            <TabsList
-              aria-label="Character detail sections"
-              className="archive-tabs w-full flex-wrap gap-x-1 gap-y-0 rounded-none border-0 border-b border-border/75 bg-transparent px-3 py-1 sm:w-full sm:px-7"
-            >
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="skills">Skills</TabsTrigger>
-              <TabsTrigger value="weapon">Unique weapon</TabsTrigger>
-              <TabsTrigger value="lament">Lament</TabsTrigger>
-              <TabsTrigger value="memories">Memories</TabsTrigger>
-              <TabsTrigger value="voices">Voicelines</TabsTrigger>
-              <TabsTrigger value="stats">Stats</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="overview">
-              <CharacterProfilePanel character={character} />
-            </TabsContent>
-            <TabsContent value="skills">
-              <CharacterSkillsPanel skills={character.skills} />
-            </TabsContent>
-            <TabsContent value="weapon" className="p-3 sm:p-4">
-              <CharacterUniqueWeaponPanel character={character} />
-            </TabsContent>
-            <TabsContent value="lament" className="p-3 sm:p-4">
-              <CharacterLamentPanel character={character} />
-            </TabsContent>
-            <TabsContent value="memories" className="p-3 sm:p-4">
-              <CharacterStoriesPanel stories={character.stories} characterName={name} />
-            </TabsContent>
-            <TabsContent value="voices" className="p-3 sm:p-4">
-              <CharacterVoicesPanel voices={character.voices} characterName={name} />
-            </TabsContent>
-            <TabsContent value="stats" className="p-3 sm:p-4">
-              <CharacterStatsPanel character={character} />
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <aside
-          aria-label="Character details and audio"
-          className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-2"
+      <Tabs
+        defaultValue="overview"
+        className="@container min-w-0 gap-0 lg:col-start-2 lg:row-start-2"
+      >
+        <TabsList
+          aria-label="Character detail sections"
+          className="w-full flex-wrap gap-x-3 gap-y-0 overflow-visible rounded-none border-0 border-b border-border/75 bg-transparent p-0 sm:w-full sm:gap-x-6"
         >
-          <CharacterAtAGlanceCard character={character} />
-          <CharacterAudioCard character={character} autoplayAudio={autoplayAudio} />
-        </aside>
-      </section>
-    </TooltipProvider>
+          {detailTabs.map(([value, label]) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="min-h-11 rounded-none border-b-2 border-transparent px-0 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="overview">
+          <CharacterProfilePanel character={character} />
+        </TabsContent>
+        <TabsContent value="skills">
+          <CharacterSkillsPanel skills={character.skills} />
+        </TabsContent>
+        <TabsContent value="weapon">
+          <CharacterUniqueWeaponPanel character={character} />
+        </TabsContent>
+        <TabsContent value="lament">
+          <CharacterLamentPanel character={character} />
+        </TabsContent>
+        <TabsContent value="memories">
+          <CharacterStoriesPanel stories={character.stories} characterName={name} />
+        </TabsContent>
+        <TabsContent value="voices">
+          <CharacterVoicesPanel voices={character.voices} characterName={name} />
+        </TabsContent>
+        <TabsContent value="stats">
+          <CharacterStatsPanel character={character} />
+        </TabsContent>
+      </Tabs>
+
+      <aside className="min-w-0 border-t border-border/75 pt-5 lg:col-start-1 lg:row-start-2">
+        <CharacterSongPreviews character={character} autoplayAudio={autoplayAudio} />
+      </aside>
+    </article>
   );
 }
 
 function CharacterDetailSkeleton() {
   return (
     <section
-      className="mt-4 grid gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)] xl:gap-8"
+      className="mt-5 grid items-center gap-8 lg:grid-cols-[minmax(15rem,1fr)_minmax(0,2.8fr)]"
       aria-label="Loading character detail"
       role="status"
     >
-      <Skeleton className="rounded-[1.25rem]" aria-hidden="true" />
-      <Card className="archive-card border-border/80 bg-card/82">
-        <CardHeader>
-          <Skeleton className="h-4 w-24" aria-hidden="true" />
-          <Skeleton className="h-10 w-2/3" aria-hidden="true" />
-          <Skeleton className="h-4 w-1/2" aria-hidden="true" />
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          <Skeleton className="h-4 w-full" aria-hidden="true" />
-          <Skeleton className="h-4 w-5/6" aria-hidden="true" />
-          <Skeleton className="h-4 w-2/3" aria-hidden="true" />
-        </CardContent>
-      </Card>
+      <Skeleton className="aspect-square w-full max-w-xs rounded-lg" aria-hidden="true" />
+      <div className="grid gap-4">
+        <Skeleton className="h-12 w-2/3" aria-hidden="true" />
+        <Skeleton className="h-5 w-4/5" aria-hidden="true" />
+        <Skeleton className="h-5 w-1/2" aria-hidden="true" />
+      </div>
     </section>
   );
 }
 
-function CharacterDetailMessage({
-  title,
-  description,
-  role,
-}: {
-  title: string;
-  description: string;
-  role?: "alert";
-}) {
+function CharacterDetailMessage({ title, description }: { title: string; description: string }) {
   return (
-    <Card
-      className="archive-card mt-6 border-border/80 bg-card/82"
-      {...(role !== undefined ? { role } : {})}
-    >
-      <CardHeader>
-        <CardTitle role="heading" aria-level={2}>
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </CardContent>
-    </Card>
+    <section className="mt-8 border-t border-border/75 pt-6" role="alert">
+      <h1 className="font-display text-3xl font-semibold">{title}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+    </section>
   );
 }

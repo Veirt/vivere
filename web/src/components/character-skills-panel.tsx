@@ -15,7 +15,7 @@ export function CharacterSkillsPanel({ skills }: { skills: CharacterSkills }) {
   const abilities = [...skills.active, ...skills.passive].filter((skill) => skill.id !== 0);
 
   return (
-    <section aria-labelledby="character-skills-title" className="px-5 py-7 sm:p-8 @3xl:p-10">
+    <section aria-labelledby="character-skills-title" className="py-7 sm:py-9">
       <h2
         id="character-skills-title"
         className="font-display text-3xl font-semibold text-foreground"

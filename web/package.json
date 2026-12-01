@@ -36,6 +36,7 @@
     "clsx": "^2.1.1",
     "effect": "^4.1.5",
     "lucide-react": "^1.16.0",
+    "media-chrome": "^4.19.5",
     "minisearch": "^7.2.0",
     "nitro": "^3.0.261103-rc",
     "radix-ui": "^1.8.1",
