@@ -12,16 +12,21 @@ describe("CharacterDetail", () => {
     expect(screen.getByText("The Bloom")).toBeTruthy();
     expect(screen.getAllByText("Crimson").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Sniper").length).toBeGreaterThan(0);
-    expect(screen.getByText("03/07")).toBeTruthy();
-    expect(screen.getByText("162 cm")).toBeTruthy();
-    expect(screen.getByText("Kana Voice")).toBeTruthy();
-    expect(screen.getByText("Ava Voice")).toBeTruthy();
+    const profile = screen.getByRole("region", { name: "Profile" });
+    expect(within(profile).getByText("A gentle singer.")).toBeTruthy();
+    const facts = within(profile).getByRole("region", { name: "Personal details" });
+    expect(within(facts).getByText("03/07")).toBeTruthy();
+    expect(within(facts).getByText("162 cm")).toBeTruthy();
+    const credits = within(profile).getByRole("region", { name: "Voice and vocal credits" });
+    expect(within(credits).getByText("Kana Voice")).toBeTruthy();
+    expect(within(credits).getByText("Ava Voice")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Skills" })).toBeNull();
     selectTab("Skills");
     expect(screen.getByText("Bloom Strike")).toBeTruthy();
     expect(screen.getByText("A bright attack.")).toBeTruthy();
     expect(screen.getByText("Quiet Resolve")).toBeTruthy();
 
-    selectTab("Unique Weapon");
+    selectTab("Unique weapon");
     expect(screen.getByText("Iris Tome")).toBeTruthy();
     expect(screen.getByText("LR weapon bonus.")).toBeTruthy();
 
@@ -52,6 +57,34 @@ describe("CharacterDetail", () => {
     expect(screen.getByText("Greeting")).toBeTruthy();
     expect(screen.getByText("Hello.")).toBeTruthy();
     expect(screen.getByLabelText("JP voice")).toBeTruthy();
+  });
+
+  it("explains a missing biography without showing empty facts or credits", () => {
+    const iris = character();
+    render(
+      <CharacterDetail
+        character={{
+          ...iris,
+          profile: {
+            ...iris.profile,
+            description: "",
+            birthday: 0,
+            bloodType: 0,
+            height: 0,
+            weight: 0,
+            voiceJp: "",
+            voiceUs: "",
+            vocalJp: "",
+            vocalUs: "",
+          },
+        }}
+      />,
+    );
+
+    const profile = within(screen.getByRole("region", { name: "Profile" }));
+    expect(profile.getByText("No biography is available for this character.")).toBeTruthy();
+    expect(profile.queryByRole("region", { name: "Personal details" })).toBeNull();
+    expect(profile.queryByRole("region", { name: "Voice and vocal credits" })).toBeNull();
   });
 });
 

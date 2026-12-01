@@ -4,7 +4,7 @@ import { Crosshair, Droplet, Feather, Gauge, Sparkles, Star, type LucideIcon } f
 import { AttributeIcon } from "#/components/attribute-icon.tsx";
 import { AudioList, AudioPreview } from "#/components/audio-preview.tsx";
 import { CharacterPortrait } from "#/components/character-card.tsx";
-import { CompactStatList, DetailGrid } from "#/components/detail-grid.tsx";
+import { CompactStatList } from "#/components/detail-grid.tsx";
 import { EmptyCard } from "#/components/empty-card.tsx";
 import { Badge } from "#/components/ui/badge.tsx";
 import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card.tsx";
@@ -43,12 +43,8 @@ function SectionTitle({ children, level = 2 }: { children: React.ReactNode; leve
   );
 }
 
-function SmallCaps({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-      {children}
-    </span>
-  );
+function DetailLabel({ children }: { children: React.ReactNode }) {
+  return <span className="text-sm font-medium text-muted-foreground">{children}</span>;
 }
 
 function GlanceGlyph({ icon: Icon }: { icon: LucideIcon }) {
@@ -249,10 +245,7 @@ export function CharacterIdentityCard({ character }: { character: Character }) {
       className="archive-identity relative isolate overflow-hidden border-b border-border/75 px-5 py-6 sm:px-8 sm:py-8"
       aria-labelledby="character-identity-title"
     >
-      <div className="archive-wash archive-wash-left" aria-hidden="true" />
-      <div className="archive-wash archive-wash-right" aria-hidden="true" />
-
-      <div className="relative z-10 grid gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,33rem)] xl:items-center">
+      <div className="relative z-10 grid gap-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] @3xl:items-center">
         <div className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="archive-badge">
@@ -271,20 +264,12 @@ export function CharacterIdentityCard({ character }: { character: Character }) {
               showLabel
             />
           </div>
-          <div className="relative flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h1
-              id="character-identity-title"
-              className="relative z-10 font-display text-5xl font-normal leading-[0.95] tracking-[-0.055em] text-foreground sm:text-6xl lg:text-7xl"
-            >
-              {name}
-            </h1>
-            <p
-              aria-hidden="true"
-              className="archive-script pointer-events-none -mb-2 text-4xl tracking-[0.04em] text-primary/28 sm:text-5xl"
-            >
-              {name}
-            </p>
-          </div>
+          <h1
+            id="character-identity-title"
+            className="font-display text-5xl leading-none text-foreground sm:text-6xl"
+          >
+            {name}
+          </h1>
           {character.title ? (
             <p className="mt-2 font-display text-lg italic leading-7 text-primary/62">
               {cleanGameText(character.title)}
@@ -292,56 +277,90 @@ export function CharacterIdentityCard({ character }: { character: Character }) {
           ) : null}
         </div>
 
-        <figure className="justify-self-start text-primary/80 xl:justify-self-end">
-          <blockquote className="archive-script archive-quote max-w-[28rem] text-3xl leading-[1.18] tracking-[0.02em] text-primary/78 sm:text-4xl">
-            “{quote}”
-          </blockquote>
-          <figcaption className="mt-3 text-xs uppercase tracking-[0.28em] text-muted-foreground">
-            archive note
-          </figcaption>
-        </figure>
+        <blockquote className="archive-quote max-w-md font-display text-2xl leading-snug text-primary @3xl:justify-self-end sm:text-3xl">
+          “{quote}”
+        </blockquote>
       </div>
     </section>
   );
 }
 
+type ProfileEntry = { label: string; value: string };
+
 export function CharacterProfilePanel({ character }: { character: Character }) {
-  const profileDetails = [
-    character.profile.birthday
-      ? { label: "Birthday", value: formatBirthday(character.profile.birthday) }
-      : null,
-    character.profile.bloodType
-      ? { label: "Blood type", value: formatBloodType(character.profile.bloodType) }
-      : null,
-    character.profile.height
-      ? { label: "Height", value: formatHeight(character.profile.height) }
-      : null,
-    character.profile.weight
-      ? { label: "Weight", value: formatWeight(character.profile.weight) }
-      : null,
-    character.profile.voiceJp ? { label: "CV (JP)", value: character.profile.voiceJp } : null,
-    character.profile.voiceUs ? { label: "CV (US)", value: character.profile.voiceUs } : null,
-    character.profile.vocalJp ? { label: "Vocal (JP)", value: character.profile.vocalJp } : null,
-    character.profile.vocalUs ? { label: "Vocal (US)", value: character.profile.vocalUs } : null,
-  ].filter((detail): detail is { label: string; value: string } => Boolean(detail));
+  const { profile } = character;
+  const biography = cleanGameText(profile.description).trim();
+  const details = [
+    { label: "Birthday", value: profile.birthday ? formatBirthday(profile.birthday) : "" },
+    { label: "Blood type", value: profile.bloodType ? formatBloodType(profile.bloodType) : "" },
+    { label: "Height", value: profile.height ? formatHeight(profile.height) : "" },
+    { label: "Weight", value: profile.weight ? formatWeight(profile.weight) : "" },
+  ].filter(({ value }) => value !== "");
+  const credits = [
+    { label: "Japanese voice", value: profile.voiceJp },
+    { label: "English voice", value: profile.voiceUs },
+    { label: "Japanese vocals", value: profile.vocalJp },
+    { label: "English vocals", value: profile.vocalUs },
+  ].filter(({ value }) => value.trim() !== "");
+  const hasReference = details.length > 0 || credits.length > 0;
 
   return (
-    <Card id="overview" className={`${archiveCardClass} archive-panel-botanical scroll-mt-28`}>
-      <CardHeader className="px-5 pb-0 sm:px-6">
-        <SectionTitle>Profile</SectionTitle>
-      </CardHeader>
-      <CardContent className="grid gap-6 px-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,38rem)] lg:items-center">
-        <div className="space-y-4">
-          {character.profile.description ? (
-            <p className="max-w-[76ch] text-[0.98rem] leading-8 text-foreground/88">
-              {cleanGameText(character.profile.description)}
-            </p>
-          ) : null}
-        </div>
+    <section aria-labelledby="character-profile-title" className="px-5 py-7 sm:p-8 @3xl:p-10">
+      <h2
+        id="character-profile-title"
+        className="font-display text-3xl font-semibold text-foreground"
+      >
+        Profile
+      </h2>
+      <div className="mt-5 grid items-start gap-8 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-10">
+        <p className="max-w-prose whitespace-pre-line text-base leading-loose text-foreground @3xl:text-lg">
+          {biography || "No biography is available for this character."}
+        </p>
+        {hasReference ? (
+          <div className="grid min-w-0 gap-6 border-t border-border/75 pt-6 @3xl:border-l @3xl:border-t-0 @3xl:pt-0 @3xl:pl-8">
+            {details.length > 0 ? (
+              <section aria-labelledby="character-facts-title">
+                <h3 id="character-facts-title" className="mb-3 font-display text-xl font-semibold">
+                  Personal details
+                </h3>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  {details.map(({ label, value }) => (
+                    <div key={label}>
+                      <dt className="text-sm text-muted-foreground">{label}</dt>
+                      <dd className="mt-1 font-display text-2xl leading-tight font-semibold lining-nums tabular-nums text-foreground">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
+            {credits.length > 0 ? <ProfileCredits credits={credits} /> : null}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
-        {profileDetails.length > 0 ? <DetailGrid details={profileDetails} /> : null}
-      </CardContent>
-    </Card>
+function ProfileCredits({ credits }: { credits: ReadonlyArray<ProfileEntry> }) {
+  return (
+    <section aria-labelledby="character-credits-title">
+      <h3 id="character-credits-title" className="mb-1 font-display text-xl font-semibold">
+        Voice and vocal credits
+      </h3>
+      <dl>
+        {credits.map(({ label, value }) => (
+          <div
+            key={label}
+            className="grid grid-cols-2 items-baseline gap-3 border-b border-border/50 py-2"
+          >
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-sm font-medium break-words text-foreground">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -484,7 +503,7 @@ export function CharacterUniqueWeaponPanel({ character }: { character: Character
                 aria-label={`${description.label} weapon bonus`}
               >
                 <h3 className="mb-2">
-                  <SmallCaps>{description.label} Weapon</SmallCaps>
+                  <DetailLabel>{description.label} weapon</DetailLabel>
                 </h3>
                 <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
                   {cleanGameText(description.value)}
@@ -578,7 +597,7 @@ function WeaponBonusList({ bonuses }: { bonuses: ReadonlyArray<ParameterChange> 
   return (
     <section aria-label="Unique weapon bonus parameters">
       <h3 className="mb-3">
-        <SmallCaps>Bonus parameters</SmallCaps>
+        <DetailLabel>Bonus parameters</DetailLabel>
       </h3>
       <dl className="grid gap-2 sm:grid-cols-2">
         {keyedBonuses.map(({ bonus, key }) => (
@@ -644,7 +663,7 @@ export function CharacterLamentPanel({ character }: { character: Character }) {
             </Badge>
           ) : null}
         </div>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-5 @2xl:grid-cols-2">
           {character.profile.lyricsJp ? (
             <LyricsBlock title="Japanese lyrics" text={character.profile.lyricsJp} />
           ) : null}
@@ -779,9 +798,9 @@ function LyricsBlock({ title, text }: { title: string; text: string }) {
   return (
     <section className={`${archiveInsetClass} p-4`} aria-label={title}>
       <h3 className="mb-3">
-        <SmallCaps>{title}</SmallCaps>
+        <DetailLabel>{title}</DetailLabel>
       </h3>
-      <p className="line-clamp-12 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+      <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
         {cleanGameText(text)}
       </p>
     </section>

@@ -142,35 +142,6 @@
       linear-gradient(180deg, rgba(255, 252, 247, 0.82), rgba(252, 246, 236, 0.74)), var(--card);
   }
 
-  .archive-sidebar {
-    position: relative;
-  }
-
-  .archive-sidebar > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  @media (min-width: 1280px) {
-    .archive-sidebar {
-      padding-bottom: 8rem;
-    }
-
-    .archive-sidebar::after {
-      position: absolute;
-      left: 6%;
-      bottom: 0.5rem;
-      z-index: 0;
-      width: min(28rem, 92%);
-      aspect-ratio: 760 / 450;
-      pointer-events: none;
-      content: "";
-      opacity: 0.68;
-      background: url("/archive-assets/open-book.png") center / contain no-repeat;
-      filter: saturate(0.9);
-    }
-  }
-
   .archive-card {
     position: relative;
     overflow: hidden;
@@ -296,38 +267,13 @@
     background: url("/archive-assets/crest-watermark.png") center / contain no-repeat;
   }
 
-  .archive-identity {
-    min-height: 10.4rem;
-    background:
-      linear-gradient(90deg, rgba(255, 252, 247, 0.86), rgba(251, 244, 232, 0.76)),
-      radial-gradient(circle at 66% 32%, oklch(0.83 0.035 244 / 0.14), transparent 15rem),
-      radial-gradient(circle at 86% 18%, oklch(0.88 0.045 38 / 0.14), transparent 17rem);
-  }
-
   .archive-identity::before {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: min(58rem, 62%);
+    inset: 0;
     pointer-events: none;
     content: "";
-    opacity: 0.86;
+    opacity: 0.36;
     background: url("/archive-assets/header-wash.png") right center / cover no-repeat;
-  }
-
-  .archive-identity::after {
-    position: absolute;
-    top: 0.6rem;
-    right: 38%;
-    width: 9.8rem;
-    aspect-ratio: 1;
-    pointer-events: none;
-    content: "";
-    opacity: 0.35;
-    background: url("/archive-assets/crest-watermark.png") center / contain no-repeat;
-  }
-
-  .archive-wash {
-    display: none;
   }
 
   .archive-quote {
@@ -399,18 +345,7 @@
     left: 0.78rem;
     height: 1px;
     content: "";
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  }
-
-  .archive-tabs [data-slot="tabs-trigger"][data-state="active"]::before {
-    position: absolute;
-    bottom: -0.17rem;
-    left: calc(50% - 0.16rem);
-    width: 0.32rem;
-    height: 0.32rem;
-    content: "";
     background: var(--primary);
-    transform: rotate(45deg);
   }
 
   .archive-audio-player {

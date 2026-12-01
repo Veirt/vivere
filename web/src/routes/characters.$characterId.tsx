@@ -143,32 +143,30 @@ export function CharacterDetail({ character }: { character: Character }) {
 
   return (
     <TooltipProvider>
-      <section className="mt-4 grid gap-5 xl:grid-cols-[minmax(20rem,30rem)_minmax(0,1fr)]">
-        <aside className="archive-sidebar grid content-start gap-5">
+      <section className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] xl:gap-8">
+        <div className="mx-auto w-full max-w-md lg:col-start-1 lg:row-start-1 lg:max-w-none">
           <CharacterArtworkCard character={character} />
-          <CharacterAtAGlanceCard character={character} />
-          <CharacterAudioCard character={character} autoplayAudio={autoplayAudio} />
-        </aside>
+        </div>
 
-        <div className="min-w-0 overflow-hidden rounded-[1.15rem] border border-border/75 bg-card/72 shadow-[0_18px_54px_rgba(101,72,38,0.06)]">
+        <div className="@container min-w-0 overflow-hidden rounded-xl border border-border/75 bg-card lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <CharacterIdentityCard character={character} />
 
           <Tabs defaultValue="overview" className="min-w-0 gap-0">
             <TabsList
               aria-label="Character detail sections"
-              className="archive-tabs rounded-none border-0 border-b border-border/75 bg-transparent px-4 py-0 sm:px-7"
+              className="archive-tabs w-full flex-wrap gap-x-1 gap-y-0 rounded-none border-0 border-b border-border/75 bg-transparent px-3 py-1 sm:w-full sm:px-7"
             >
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="skills">Skills</TabsTrigger>
-              <TabsTrigger value="weapon">Unique Weapon</TabsTrigger>
+              <TabsTrigger value="weapon">Unique weapon</TabsTrigger>
               <TabsTrigger value="lament">Lament</TabsTrigger>
               <TabsTrigger value="memories">Memories</TabsTrigger>
               <TabsTrigger value="voices">Voicelines</TabsTrigger>
               <TabsTrigger value="stats">Stats</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="p-3 sm:p-4">
-              <CharacterOverviewPanels character={character} characterName={name} />
+            <TabsContent value="overview">
+              <CharacterProfilePanel character={character} />
             </TabsContent>
             <TabsContent value="skills" className="p-3 sm:p-4">
               <CharacterSkillsPanel character={character} />
@@ -190,33 +188,23 @@ export function CharacterDetail({ character }: { character: Character }) {
             </TabsContent>
           </Tabs>
         </div>
+
+        <aside
+          aria-label="Character details and audio"
+          className="grid min-w-0 gap-5 lg:col-start-1 lg:row-start-2"
+        >
+          <CharacterAtAGlanceCard character={character} />
+          <CharacterAudioCard character={character} autoplayAudio={autoplayAudio} />
+        </aside>
       </section>
     </TooltipProvider>
-  );
-}
-
-function CharacterOverviewPanels({ character }: { character: Character; characterName: string }) {
-  return (
-    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(24rem,0.92fr)]">
-      <div className="2xl:col-span-2">
-        <CharacterProfilePanel character={character} />
-      </div>
-      <div className="grid content-start gap-5">
-        <CharacterSkillsPanel character={character} />
-        <CharacterUniqueWeaponPanel character={character} />
-      </div>
-      <div className="grid content-start gap-5">
-        <CharacterLamentPanel character={character} />
-        <CharacterStatsPanel character={character} />
-      </div>
-    </div>
   );
 }
 
 function CharacterDetailSkeleton() {
   return (
     <section
-      className="mt-4 grid gap-5 xl:grid-cols-[minmax(18rem,28rem)_minmax(0,1fr)]"
+      className="mt-4 grid gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,3fr)] xl:gap-8"
       aria-label="Loading character detail"
       role="status"
     >

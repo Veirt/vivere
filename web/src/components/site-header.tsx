@@ -13,9 +13,9 @@ export function SiteHeader({ language, onLanguageChange }: SiteHeaderProps) {
     languages.find((option) => option.value === language)?.label ?? "English";
 
   return (
-    <header className="relative z-20 grid min-h-[4.5rem] items-center gap-4 border-b border-border/75 bg-card/72 px-5 py-3 text-foreground backdrop-blur-sm sm:px-9 lg:grid-cols-[auto_1fr_auto]">
+    <header className="relative z-20 flex min-h-16 items-center gap-4 border-b border-border/75 bg-card/72 px-5 py-3 text-foreground backdrop-blur-sm sm:gap-8 sm:px-9">
       <Link
-        className="font-display text-[2.55rem] font-normal leading-none tracking-[-0.05em] text-primary transition hover:text-foreground"
+        className="font-display text-4xl font-medium leading-none text-primary transition-colors hover:text-foreground"
         to="/"
         search={{ lang: language, q: "", sort: "id" }}
         aria-label="Vivere home"
@@ -24,7 +24,7 @@ export function SiteHeader({ language, onLanguageChange }: SiteHeaderProps) {
       </Link>
 
       <nav
-        className="hidden items-center gap-8 font-display text-[0.98rem] tracking-[0.03em] text-muted-foreground md:flex lg:pl-9"
+        className="hidden items-center font-display text-lg text-muted-foreground sm:flex"
         aria-label="Collection sections"
       >
         <Link
@@ -36,14 +36,7 @@ export function SiteHeader({ language, onLanguageChange }: SiteHeaderProps) {
         </Link>
       </nav>
 
-      <div className="flex items-center justify-between gap-4 lg:justify-end">
-        <p className="hidden items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-primary/70 xl:flex">
-          <span aria-hidden="true" className="font-display text-lg leading-none text-primary/45">
-            ✧
-          </span>
-          Illustrated archive
-        </p>
-
+      <div className="ml-auto">
         <span id="site-language-label" className="sr-only">
           Language
         </span>
