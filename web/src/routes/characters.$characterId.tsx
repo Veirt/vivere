@@ -12,9 +12,9 @@ import {
   CharacterLamentPanel,
   CharacterStatsPanel,
   CharacterUniqueWeaponPanel,
-  CharacterStoriesPanel,
   CharacterVoicesPanel,
 } from "#/components/character-reference-panels.tsx";
+import { CharacterMemoriesPanel } from "#/components/character-memories.tsx";
 import { CharacterSkillsPanel } from "#/components/character-skills-panel.tsx";
 import { StorybookLayout } from "#/components/site-header.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
@@ -64,7 +64,7 @@ function CharacterDetailRoute() {
           description="Try another character from the list."
         />
       ) : (
-        <CharacterDetail character={character} />
+        <CharacterDetail character={character} language={lang} />
       )}
     </CharacterDetailScaffold>
   );
@@ -138,7 +138,13 @@ const detailTabs = [
   ["stats", "Stats"],
 ] as const;
 
-export function CharacterDetail({ character }: { character: Character }) {
+export function CharacterDetail({
+  character,
+  language = "TextResourceEnUsMB",
+}: {
+  character: Character;
+  language?: Language;
+}) {
   const name = displayName(character);
   const autoplayAudio = preferredAutoplayAudio(character);
 
@@ -182,7 +188,11 @@ export function CharacterDetail({ character }: { character: Character }) {
           <CharacterLamentPanel character={character} />
         </TabsContent>
         <TabsContent value="memories">
-          <CharacterStoriesPanel stories={character.stories} characterName={name} />
+          <CharacterMemoriesPanel
+            stories={character.stories}
+            characterName={name}
+            language={language}
+          />
         </TabsContent>
         <TabsContent value="voices">
           <CharacterVoicesPanel voices={character.voices} characterName={name} />

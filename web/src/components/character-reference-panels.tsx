@@ -1,6 +1,6 @@
 import { AudioList } from "#/components/audio-preview.tsx";
 import { CompactStatList } from "#/components/detail-grid.tsx";
-import { storyAudioSources, voiceAudioSources } from "#/lib/character-media.ts";
+import { voiceAudioSources } from "#/lib/character-media.ts";
 import {
   cleanGameText,
   firstAvailableUrl,
@@ -262,63 +262,6 @@ export function CharacterLamentPanel({ character }: { character: Character }) {
           ) : null}
         </div>
       ) : null}
-    </section>
-  );
-}
-
-export function CharacterStoriesPanel({
-  stories,
-  characterName,
-}: {
-  stories: Character["stories"];
-  characterName: string;
-}) {
-  if (stories.length === 0) {
-    return (
-      <section id="memories" aria-labelledby="character-memories-title" className={sectionClass}>
-        <h2 id="character-memories-title" className={headingClass}>
-          Memories
-        </h2>
-        <p className="mt-4 max-w-prose text-base leading-7 text-muted-foreground">
-          No story episodes are available for {characterName}.
-        </p>
-      </section>
-    );
-  }
-
-  return (
-    <section id="memories" aria-labelledby="character-memories-title" className={sectionClass}>
-      <h2 id="character-memories-title" className={headingClass}>
-        Memories
-      </h2>
-      <p className="mt-2 max-w-prose text-sm leading-7 text-muted-foreground">
-        Story episodes and local voice files for {characterName}.
-      </p>
-
-      <ul role="list" className="mt-6 grid border-t border-border/70">
-        {stories.map((story) => {
-          const meta = [
-            `Episode ${story.episodeId}`,
-            story.level ? `Level ${story.level}` : "",
-            story.rarityFlags ? `Rarity ${story.rarityFlags}` : "",
-          ].filter(Boolean);
-
-          return (
-            <li key={story.id} className="border-b border-border/70 py-6">
-              <p className="text-sm text-muted-foreground">{meta.join(" · ")}</p>
-              <h3 className="mt-1 font-display text-xl leading-tight font-semibold text-foreground">
-                {story.title || story.titleKey}
-              </h3>
-              {story.text ? (
-                <p className="mt-2 max-w-prose whitespace-pre-wrap text-base leading-loose text-foreground/90">
-                  {cleanGameText(story.text)}
-                </p>
-              ) : null}
-              <AudioList title="Story audio" sources={storyAudioSources(story)} />
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }

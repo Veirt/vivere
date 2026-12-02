@@ -62,7 +62,7 @@ describe("CharacterDetail", () => {
 
     selectTab("Memories");
     expect(screen.getByRole("heading", { name: "Memories" })).toBeTruthy();
-    expect(screen.getByText("First memory")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "First memory" })).toBeTruthy();
     expect(screen.getByText("The story text.")).toBeTruthy();
     expect(screen.getByRole("group", { name: "JP segment 1" })).toBeTruthy();
     selectTab("Voicelines");
@@ -70,6 +70,57 @@ describe("CharacterDetail", () => {
     expect(screen.getByText("Greeting")).toBeTruthy();
     expect(screen.getByText("Hello.")).toBeTruthy();
     expect(screen.getByRole("group", { name: "JP voice" })).toBeTruthy();
+  });
+
+  it("reads memory chapters and switches the voice track language", () => {
+    const iris = character();
+    const firstStory = iris.stories[0]!;
+    render(
+      <CharacterDetail
+        character={{
+          ...iris,
+          stories: [
+            {
+              ...firstStory,
+              audioUs: ["/assets/memory-us-1.wav"],
+            },
+            {
+              ...firstStory,
+              id: 2,
+              episodeId: 2,
+              title: "Second memory",
+              text: "Second story text.",
+              audioJp: [],
+              audioUs: ["/assets/memory-us-2.wav"],
+            },
+          ],
+        }}
+      />,
+    );
+
+    selectTab("Memories");
+    const chapters = screen.getByRole("navigation", { name: "Memory chapters" });
+    const first = within(chapters).getByRole("button", { name: /First memory/ });
+    expect(first.getAttribute("aria-current")).toBe("true");
+
+    const languages = screen.getByRole("group", { name: "Voice language" });
+    fireEvent.click(within(languages).getByRole("button", { name: "Japanese" }));
+    expect(screen.getByRole("group", { name: "JP segment 1" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next chapter/ }));
+    expect(screen.getByRole("heading", { name: "Second memory" })).toBeTruthy();
+    expect(screen.getByText("Second story text.")).toBeTruthy();
+
+    // The chapter switch remounts the article, so re-acquire the live group.
+    const languagesAfterSwitch = screen.getByRole("group", { name: "Voice language" });
+    expect(
+      within(languagesAfterSwitch)
+        .getByRole("button", { name: "Japanese" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+
+    fireEvent.click(within(chapters).getByRole("button", { name: /First memory/ }));
+    expect(first.getAttribute("aria-current")).toBe("true");
   });
 
   it("explains a missing biography without showing empty facts or credits", () => {

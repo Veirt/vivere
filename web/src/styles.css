@@ -142,7 +142,13 @@
   }
 
   .storybook-rule {
-    background: url("/archive-assets/divider-flourish.svg") center / contain no-repeat;
+    background: url("/archive-assets/divider-flourish.png") center / contain no-repeat;
+  }
+
+  .storybook-frame {
+    border: clamp(1rem, 3vw, 2rem) solid transparent;
+    border-image: url("/archive-assets/corner-flourishes.png") 30% / clamp(1rem, 3vw, 2rem) stretch;
+    background: url("/archive-assets/paper-wash.png") center / cover no-repeat;
   }
 
   .storybook-audio {
