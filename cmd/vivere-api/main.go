@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -23,7 +24,7 @@ func main() {
 		root        = flag.String("root", "/mnt/storage3/vivere", "vivere data root containing master/ and exports/")
 		masterRoot  = flag.String("master", "", "master data directory; defaults to <root>/master")
 		exportsRoot = flag.String("exports", "", "exported assets directory; defaults to <root>/exports")
-		addr        = flag.String("addr", ":8080", "HTTP listen address")
+		addr        = flag.String("addr", "", "HTTP listen address; defaults to $PORT or :8080")
 		corsOrigin  = flag.String("cors-origin", "http://localhost:3000", "allowed browser origin for direct API requests; empty disables CORS")
 	)
 	flag.Parse()
@@ -61,7 +62,12 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := runServer(ctx, logger, *addr, *masterRoot, *exportsRoot, server); err != nil {
+	listenAddr := *addr
+	if listenAddr == "" {
+		listenAddr = ":" + cmp.Or(os.Getenv("PORT"), "8080")
+	}
+
+	if err := runServer(ctx, logger, listenAddr, *masterRoot, *exportsRoot, server); err != nil {
 		logger.Error("serve", "err", err)
 		os.Exit(1)
 	}
