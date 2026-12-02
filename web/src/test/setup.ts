@@ -1,4 +1,9 @@
-import { vi } from "vite-plus/test";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vite-plus/test";
+
+afterEach(() => {
+  cleanup();
+});
 
 class ResizeObserverStub implements ResizeObserver {
   observe = vi.fn();
